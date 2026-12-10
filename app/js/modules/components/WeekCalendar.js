@@ -6,6 +6,7 @@ import { reloadPage } from "../funciones.js";
 import DB from "../classes/DB_API.js";
 import Alert from "./Alert.js";
 import { escapeHtml } from "../html.js";
+import { festivo } from "../festivos.js";
 
 // --- Configuración de la rejilla (debe coincidir con el CSS de semana.html) ---
 const HORA_INICIO = 9;      // primera hora visible
@@ -80,6 +81,15 @@ export function renderSemana() {
     const el = document.createElement("div");
     el.className = "week__dayhead" + (ymd(d) === hoyStr ? " week__dayhead--today" : "");
     el.innerHTML = `<span class="week__dayname">${DIAS[i]}</span> ${d.getDate()}/${d.getMonth() + 1}`;
+    const nombreFestivo = festivo(ymd(d));
+    if (nombreFestivo) {
+      el.classList.add("week__dayhead--festivo");
+      el.title = `Festivo: ${nombreFestivo}`;
+      const etiqueta = document.createElement("span");
+      etiqueta.className = "week__festivo";
+      etiqueta.textContent = nombreFestivo;
+      el.appendChild(etiqueta);
+    }
     head.appendChild(el);
   });
 
@@ -98,7 +108,7 @@ export function renderSemana() {
 
   const columnas = dias.map(d => {
     const col = document.createElement("div");
-    col.className = "week__col";
+    col.className = "week__col" + (festivo(ymd(d)) ? " week__col--festivo" : "");
     col.dataset.date = ymd(d);
 
     // Zona de destino para arrastrar citas a otro día.

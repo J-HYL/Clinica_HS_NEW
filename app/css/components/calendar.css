@@ -329,3 +329,41 @@
         font-size: 0.875em;
     }
 }
+/* ===== Festivos de la Comunidad de Madrid (js/modules/festivos.js) ===== */
+.calendar__day--festivo{
+    background-color: var(--pale-pink);
+}
+.calendar__day--festivo .day__info h5{
+    color: var(--red);
+    font-weight: 700;
+}
+.day__festivo{
+    font-size: 0.7em;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--red);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.week__dayhead--festivo,
+.week__col--festivo{
+    background-color: var(--pale-pink);
+}
+.week__dayhead--festivo,
+.week__dayhead--festivo .week__dayname{
+    color: var(--red);
+}
+.week__festivo{
+    display: block;
+    font-size: 0.68em;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+@media (max-width: 743px){
+    /* En el móvil la celda es pequeña: basta el fondo y el número en rojo */
+    .day__festivo,
+    .week__festivo{ display: none; }
+}

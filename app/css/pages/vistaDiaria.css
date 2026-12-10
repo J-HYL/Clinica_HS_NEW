@@ -480,3 +480,20 @@ body.sheet-open{ overflow: hidden; }
   .fc .fc-next-button{ width: 34px; height: 34px; }
   .fc .fc-today-button{ padding: 7px 14px; }
 }
+
+/* ===== Festivo de la Comunidad de Madrid (js/modules/festivos.js) ===== */
+.aviso-festivo{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--pale-pink);
+    color: var(--red);
+    font-weight: 600;
+}
+.aviso-festivo[hidden]{ display: none; }
+.calendar--festivo .fc-timegrid-col{
+    background-color: var(--pale-pink);
+}

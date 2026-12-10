@@ -1,6 +1,7 @@
 // vistaDiaria.js
 import { getFormData } from '../../modules/funciones.js';
 import DB from '../../modules/classes/DB_API.js';
+import { festivo } from '../../modules/festivos.js';
 import "../../modules/components/SidebarNav.js"; // sidebar del panel (se autoinicializa y cablea abrir/cerrar)
 
 // --- Parámetros ---
@@ -21,6 +22,23 @@ function coloresEstado(estado) {
   if (e === 'cancelada')  return { backgroundColor: '#FCDFDF', borderColor: '#DE5753', textColor: '#B23935' };
   if (e === 'bloqueado')  return { backgroundColor: '#EEF0F4', borderColor: '#C9CFDA', textColor: '#5B6472' };
   return { backgroundColor: '#FCEEDF', borderColor: '#F78E2B', textColor: '#C46A16' }; // pendiente
+}
+
+// Aviso y fondo cuando el día visible es festivo en la Comunidad de Madrid.
+function marcarFestivoDia(iso) {
+  const contenedor = document.getElementById('calendar');
+  let aviso = document.getElementById('aviso-festivo');
+  if (!aviso) {
+    aviso = document.createElement('p');
+    aviso.id = 'aviso-festivo';
+    aviso.className = 'aviso-festivo';
+    contenedor.before(aviso);
+  }
+  const nombre = festivo(iso);
+  aviso.hidden = !nombre;
+  aviso.innerHTML = nombre ? '<i class="ri-calendar-event-fill"></i> ' : '';
+  if (nombre) aviso.append(`Festivo en la Comunidad de Madrid: ${nombre}`);
+  contenedor.classList.toggle('calendar--festivo', Boolean(nombre));
 }
 
 // ¿Este registro es un bloqueo? (estado 'Bloqueado' nuevo, o los "NO TRABAJO" antiguos).
@@ -200,6 +218,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const m = String(info.start.getMonth() + 1).padStart(2, '0');
       const d = String(info.start.getDate()).padStart(2, '0');
       diaActual = `${y}-${m}-${d}`;
+      marcarFestivoDia(diaActual);
       await recargarDia();
     },
 

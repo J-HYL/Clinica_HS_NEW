@@ -4,6 +4,7 @@ import { openModal } from "./Modal.js";
 import UI from "../classes/UI.js";
 import DB from "../classes/DB_API.js";
 import Alert from "./Alert.js";
+import { festivo, fechaISO } from "../festivos.js";
 
 const currentDate = new Date();
 
@@ -41,12 +42,32 @@ export function renderCalendar() {
         if (todayCell) todayCell.classList.add("calendar__day--today");
     }
 
+    marcarFestivosMes(year, month);
+
     //Get monthly appointments
     DB.getMonthlyAppointments(formatDateRange([firstMonthDate, lastMonthDate]))
         .then(appointments => {
             displayAppointmentsInCalendar(appointments);
         })
         .catch(error => Alert.showStatusAlert("error", "¡Error!", error.message, reloadPage));
+}
+
+// Pinta los festivos de la Comunidad de Madrid del mes mostrado.
+function marcarFestivosMes(year, month){
+    calendarDays.forEach(dayEl => {
+        const nombre = festivo(fechaISO(year, month, Number(dayEl.dataset.day)));
+        dayEl.classList.toggle("calendar__day--festivo", Boolean(nombre));
+        dayEl.querySelector(".day__festivo")?.remove();
+        if (nombre) {
+            dayEl.title = `Festivo: ${nombre}`;
+            const etiqueta = document.createElement("SPAN");
+            etiqueta.className = "day__festivo";
+            etiqueta.textContent = nombre;
+            dayEl.querySelector(".day__info").after(etiqueta);
+        } else {
+            dayEl.removeAttribute("title");
+        }
+    });
 }
 
 export function setMonth(step){
