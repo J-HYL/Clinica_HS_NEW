@@ -8,6 +8,7 @@ import { reloadPage } from "../funciones.js";
 import DB from "../classes/DB_API.js";
 import Alert from "./Alert.js";
 import { escapeHtml } from "../html.js";
+import { festivo } from "../festivos.js";
 
 // --- Configuración de la rejilla. El CSS la recibe por variables (--alto-hora,
 // --horas) que se ponen en #week-grid al pintar: no hay que repetirla allí. ---
@@ -88,6 +89,15 @@ export function renderSemana() {
     el.href = `/pages/citas/vista_diaria.html?date=${ymd(d)}`;
     el.setAttribute("aria-label", `Ver el ${DIAS_LARGOS[i]} ${d.getDate()} de ${MESES[d.getMonth()]}`);
     el.innerHTML = `<span class="week__dayname">${DIAS[i]}</span><span class="week__daynum">${d.getDate()}</span>`;
+    const nombreFestivo = festivo(ymd(d));
+    if (nombreFestivo) {
+      el.classList.add("week__dayhead--festivo");
+      el.title = `Festivo: ${nombreFestivo}`;
+      const etiqueta = document.createElement("span");
+      etiqueta.className = "week__festivo";
+      etiqueta.textContent = nombreFestivo;
+      el.appendChild(etiqueta);
+    }
     head.appendChild(el);
   });
 
@@ -108,7 +118,7 @@ export function renderSemana() {
 
   const columnas = dias.map(d => {
     const col = document.createElement("div");
-    col.className = "week__col";
+    col.className = "week__col" + (festivo(ymd(d)) ? " week__col--festivo" : "");
     col.dataset.date = ymd(d);
 
     // Zona de destino para arrastrar citas a otro día.

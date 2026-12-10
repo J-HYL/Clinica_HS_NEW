@@ -80,3 +80,49 @@
 
 .gabinete[data-gabinete="med1"]::before{ background: var(--hs-acento); }
 .gabinete[data-gabinete="med2"]::before{ background: var(--hs-neutro); }
+
+/* ---------------------------------------------------------------- Festivos
+   Festivos de la Comunidad de Madrid (js/modules/festivos.js) en las tres
+   vistas: fondo suave de peligro y numero en rojo. */
+.calendar__day.calendar__day--festivo,
+.week__dayhead.week__dayhead--festivo,
+.week__col.week__col--festivo{
+    background-color: color-mix(in srgb, var(--hs-peligro-marca) 22%, var(--hs-superficie));
+}
+.calendar__day--festivo .day__info h5,
+.week__dayhead--festivo .week__dayname,
+.week__dayhead--festivo .week__daynum{
+    font-weight: 700;
+    color: var(--hs-peligro);
+}
+.day__festivo,
+.week__festivo{
+    display: none;               /* en la tarjeta estrecha basta el color */
+    max-width: 100%;
+    overflow: hidden;
+    font-size: .6875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--hs-peligro);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+@container calendario (min-width: 640px){
+    .day__festivo,
+    .week__festivo{ display: block; }
+}
+
+/* Vista Dia (FullCalendar) */
+.aviso-festivo{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    border: 1px solid var(--hs-peligro-marca);
+    border-radius: var(--hs-radio);
+    background: var(--hs-peligro-suave);
+    color: var(--hs-peligro);
+    font-weight: 600;
+}
+.calendar--festivo .fc-timegrid-col{ background-color: color-mix(in srgb, var(--hs-peligro-marca) 22%, var(--hs-superficie)); }

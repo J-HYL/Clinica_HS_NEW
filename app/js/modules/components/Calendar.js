@@ -1,6 +1,7 @@
 import { calendarDays, calendarHeading, firstDayGrid, linkAppointmentsControlBtn, modalCalendarList, modalHeading } from "../selectores.js";
 import { formatDateString, formatFecha, formatTitle, reloadPage } from "../funciones.js";
 import { fechaISO } from "../formato.js";
+import { festivo } from "../festivos.js";
 import { openModal } from "./Modal.js";
 import UI from "../classes/UI.js";
 import DB from "../classes/DB_API.js";
@@ -42,6 +43,8 @@ export function renderCalendar() {
         if (todayCell) todayCell.classList.add("calendar__day--today");
     }
 
+    marcarFestivosMes(year, month);
+
     //Get monthly appointments. Rango en dia LOCAL (toISOString() lo pasaria a UTC
     //y se perderia el ultimo dia del mes y entraria el ultimo del anterior).
     DB.getMonthlyAppointments([`${fechaISO(firstMonthDate)}T00:00`, `${fechaISO(lastMonthDate)}T23:59`])
@@ -49,6 +52,24 @@ export function renderCalendar() {
             displayAppointmentsInCalendar(appointments);
         })
         .catch(error => Alert.showStatusAlert("error", "¡Error!", error.message, reloadPage));
+}
+
+// Festivos de la Comunidad de Madrid del mes mostrado (festivos.js).
+function marcarFestivosMes(year, month){
+    calendarDays.forEach(dayEl => {
+        const nombre = festivo(fechaISO(new Date(year, month, Number(dayEl.dataset.day))));
+        dayEl.classList.toggle("calendar__day--festivo", Boolean(nombre));
+        dayEl.querySelector(".day__festivo")?.remove();
+        if (nombre) {
+            dayEl.title = `Festivo: ${nombre}`;
+            const etiqueta = document.createElement("SPAN");
+            etiqueta.className = "day__festivo";
+            etiqueta.textContent = nombre;
+            dayEl.querySelector(".day__info").after(etiqueta);
+        } else {
+            dayEl.removeAttribute("title");
+        }
+    });
 }
 
 export function setMonth(step){

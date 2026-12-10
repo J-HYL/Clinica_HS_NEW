@@ -2,6 +2,24 @@
 import { getFormData } from '../../modules/funciones.js';
 import { fechaISO } from '../../modules/formato.js';
 import DB from '../../modules/classes/DB_API.js';
+import { festivo } from '../../modules/festivos.js';
+
+// Aviso y fondo cuando el día visible es festivo en la Comunidad de Madrid.
+function marcarFestivoDia(iso) {
+  const contenedor = document.getElementById('calendar');
+  let aviso = document.getElementById('aviso-festivo');
+  if (!aviso) {
+    aviso = document.createElement('p');
+    aviso.id = 'aviso-festivo';
+    aviso.className = 'aviso-festivo';
+    contenedor.before(aviso);
+  }
+  const nombre = festivo(iso);
+  aviso.hidden = !nombre;
+  aviso.innerHTML = nombre ? '<i class="ri-calendar-event-fill" aria-hidden="true"></i> ' : '';
+  if (nombre) aviso.append(`Festivo en la Comunidad de Madrid: ${nombre}`);
+  contenedor.classList.toggle('calendar--festivo', Boolean(nombre));
+}
 
 // --- Parámetros ---
 const params = new URLSearchParams(window.location.search);
@@ -212,6 +230,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const m = String(info.start.getMonth() + 1).padStart(2, '0');
       const d = String(info.start.getDate()).padStart(2, '0');
       diaActual = `${y}-${m}-${d}`;
+      marcarFestivoDia(diaActual);
       await recargarDia();
     },
 
