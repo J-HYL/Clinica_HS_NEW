@@ -22,9 +22,13 @@ import { euros } from "../formato.js";
 
 let secuencia = 0;
 
-/** "12,5" -> 12.5 ; "" -> 0 ; texto no numerico -> NaN */
+const CON_MILES = /^[1-9]\d{0,2}(\.\d{3})+(,\d*)?$/; // 1.200 ; 1.234.567,89
+
+/** "12,5" y "12.5" -> 12.5 ; "1.200" y "1.200,50" -> miles ; "" -> 0 ; texto no numerico -> NaN */
 function aNumero(texto) {
-  const limpio = String(texto ?? "").trim().replace(/\s/g, "").replace(",", ".");
+  let limpio = String(texto ?? "").trim().replace(/\s/g, "");
+  if (CON_MILES.test(limpio)) limpio = limpio.replaceAll(".", "");
+  limpio = limpio.replace(",", ".");
   if (limpio === "") return 0;
   const n = Number(limpio);
   return Number.isFinite(n) ? n : NaN;
@@ -91,18 +95,42 @@ export default class LineasDocumento {
     return { subtotal: centimos(subtotal), descuentos: centimos(descuentos), total: centimos(subtotal - descuentos), valido };
   }
 
-  /** Problemas que impiden usar las lineas (vacio si todo esta bien). */
+  /** Problemas que impiden usar las lineas (vacio si todo esta bien). Marca en rojo los campos que faltan. */
   errores() {
     const errores = [];
-    if (!this.lineas.length) errores.push(`Añade al menos un ${this.#op.concepto.toLowerCase()}.`);
+    const concepto = this.#op.concepto.toLowerCase();
+    // Desde aqui las lineas ya escritas avisan de lo que les falta (antes seria
+    // marcar en rojo un precio que aun no ha dado tiempo a escribir).
+    this.#lineas.forEach((l) => { l.revisada = true; });
+    this.#raiz.querySelectorAll(".lineas__fila").forEach((fila, i) => this.#pintarImporte(fila, this.#lineas[i]));
+
+    if (this.#lineas.every((l) => this.#vacia(l))) errores.push(`Añade al menos un ${concepto}.`);
     if (!this.totales.valido) errores.push("Revisa los importes marcados en rojo.");
+    if (this.#lineas.some((l) => this.#faltan(l).length)) {
+      errores.push(`Completa lo marcado en rojo: cada línea lleva ${concepto}, cantidad mayor que 0 y precio.`);
+    }
     return errores;
   }
 
   // ---------------------------------------------------------------- interno
 
   #nueva() {
-    return { clave: `l${++secuencia}`, servicioId: null, descripcion: "", pieza: "", cantidad: "1", precio: "", descuento: "" };
+    return { clave: `l${++secuencia}`, revisada: false, servicioId: null, descripcion: "", pieza: "", cantidad: "1", precio: "", descuento: "" };
+  }
+
+  /** Linea sin nada escrito: no cuenta ni da error. */
+  #vacia(l) {
+    return ![l.descripcion, l.pieza, l.precio, l.descuento].some((v) => v.trim());
+  }
+
+  /** Campos que le faltan a una linea empezada. Un precio 0 escrito vale (revision gratuita). */
+  #faltan(l) {
+    if (this.#vacia(l)) return [];
+    return [
+      !l.descripcion.trim() && "descripcion",
+      aNumero(l.cantidad) === 0 && "cantidad",
+      !l.precio.trim() && "precio",
+    ].filter(Boolean);
   }
 
   #numeros(l) {
@@ -178,13 +206,14 @@ export default class LineasDocumento {
     const salida = fila.querySelector("[data-importe]");
     salida.textContent = malo ? "Revisa" : euros(n.importe);
     salida.classList.toggle("lineas__importe--error", malo);
-    for (const campo of ["cantidad", "precio", "descuento"]) {
+    const faltan = linea.revisada ? this.#faltan(linea) : [];
+    for (const campo of ["descripcion", "cantidad", "precio", "descuento"]) {
       const input = fila.querySelector(`[data-campo='${campo}']`);
       if (!input) continue;
-      const valor = aNumero(input.value);
-      const invalido = Number.isNaN(valor) || valor < 0 || (campo === "descuento" && valor > 100);
+      const valor = campo === "descripcion" ? 0 : aNumero(input.value);
+      const invalido = faltan.includes(campo) || Number.isNaN(valor) || valor < 0 || (campo === "descuento" && valor > 100);
       input.classList.toggle("error", invalido);
-      input.toggleAttribute("aria-invalid", invalido);
+      input.setAttribute("aria-invalid", String(invalido));
     }
   }
 

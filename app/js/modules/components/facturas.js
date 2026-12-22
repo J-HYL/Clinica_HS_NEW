@@ -139,10 +139,10 @@ async function generarFactura() {
   }
 }
 
-el("editor").addEventListener("submit", (e) => {
-  e.preventDefault();
-  generarFactura();
-});
+// Generar gasta un numero de la serie y no se puede deshacer: solo con el boton.
+// Enter en un campo no envia nada.
+el("editor").addEventListener("submit", (e) => e.preventDefault());
+el("btnPrint").addEventListener("click", generarFactura);
 el("btnClear").addEventListener("click", limpiar);
 el("descuento").addEventListener("change", pintarTotales);
 
