@@ -15,15 +15,19 @@ FileETag None
 # Cache de los archivos del panel. Sin esto el navegador inventa la caducidad con
 # la fecha del archivo (RFC 9111, 4.2.2), y como cada despliegue la renueva en
 # todos, despues de subir algo volvia a preguntar por ~35 archivos en cada pantalla.
-#   - 5 min sin preguntar.
-#   - Hasta 8 h: se usa el guardado al momento y se comprueba por detras. Tras un
-#     despliegue en horario de clinica, la primera vista puede salir con lo de antes.
-#   - Mas de 8 h (cada mañana): se pregunta antes de usarlo.
+#   - CSS, JS e imagenes: 5 min sin preguntar. Hasta 8 h se usa lo guardado al
+#     momento y se comprueba por detras. Mas de 8 h (cada mañana), se pregunta antes.
+#   - HTML: 1 h sin preguntar. Va aparte porque el navegador no aplica
+#     stale-while-revalidate a la pagina que se abre: si esta caducada, espera al
+#     servidor. Con 5 min, abrir una pantalla tras una pausa siempre esperaba.
+# Tras un despliegue en horario de clinica se puede ver lo de antes durante ese rato
+# (F5 lo pone al dia): mejor desplegar con la clinica cerrada.
 # /uploads/ (archivos de pacientes) queda FUERA a proposito, y los .php ponen su
 # propio no-store. En localhost se pregunta siempre, para ver los cambios al recargar.
 <IfModule mod_headers.c>
     <FilesMatch "\.(html|css|js|svg|png|jpg)$">
         Header set Cache-Control "max-age=300, stale-while-revalidate=28800" "expr=%{REQUEST_URI} !~ m#^/uploads/#"
+        Header set Cache-Control "max-age=3600" "expr=%{REQUEST_URI} !~ m#^/uploads/# && %{REQUEST_URI} =~ m#\.html$#"
         Header set Cache-Control "no-cache" "expr=%{REQUEST_URI} !~ m#^/uploads/# && %{HTTP_HOST} =~ m#^(localhost|127\.0\.0\.1)(:|$)#"
     </FilesMatch>
 </IfModule>
