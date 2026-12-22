@@ -5,8 +5,9 @@
 // - Escritorio: tabla de verdad (<table>), con cabeceras que ordenan.
 // - Movil (<768px): la MISMA tabla se ve como tarjetas, solo con CSS, sin
 //   scroll horizontal ni letra diminuta (lo que hacia DataTables).
-// - Busca (sin distinguir tildes ni mayusculas), ordena y pagina en memoria:
-//   los listados de una clinica caben de sobra en el navegador.
+// - Busca (sin distinguir tildes ni mayusculas; cada palabra por separado, en
+//   cualquier orden), ordena y pagina en memoria: los listados de una clinica
+//   caben de sobra en el navegador.
 //
 // Uso:
 //   const tabla = new Tabla(contenedor, {
@@ -49,6 +50,7 @@ export default class Tabla {
   #contenedor;
   #op;
   #filas = [];
+  #listo = false; // true cuando lo que hay en #filas es lo ultimo que se pidio
   #filtro = null;
   #busqueda = "";
   #orden;
@@ -70,6 +72,7 @@ export default class Tabla {
   /** Pone los registros y pinta (vuelve a la primera pagina). */
   datos(filas) {
     this.#filas = Array.isArray(filas) ? filas : [];
+    this.#listo = true;
     this.#pagina = 0;
     this.#pintar();
     return this;
@@ -107,11 +110,13 @@ export default class Tabla {
   }
 
   cargando(texto = "Cargando…") {
+    this.#listo = false;
     this.#estado(`<p class="estado-vacio"><i class="ri-loader-4-line tabla__girando" aria-hidden="true"></i>${escapeHtml(texto)}</p>`, true);
   }
 
   /** mensajeHtml: HTML ya escapado. */
   error(mensajeHtml) {
+    this.#listo = false;
     this.#estado(`<p class="estado-error"><i class="ri-error-warning-line" aria-hidden="true"></i>${mensajeHtml}</p>`);
   }
 
@@ -237,13 +242,14 @@ export default class Tabla {
   }
 
   #visibles() {
-    const termino = normalizar(this.#busqueda.trim());
+    const palabras = normalizar(this.#busqueda).split(/\s+/).filter(Boolean);
     let lista = this.#filtro ? this.#filas.filter(this.#filtro) : [...this.#filas];
-    if (termino) {
+    if (palabras.length) {
       lista = lista.filter((fila) => {
         const partes = this.#op.columnas.map((c) => this.#texto(c, fila));
         if (this.#op.textoBusqueda) partes.push(this.#op.textoBusqueda(fila));
-        return normalizar(partes.join(" ")).includes(termino);
+        const texto = normalizar(partes.join(" "));
+        return palabras.every((p) => texto.includes(p));
       });
     }
     const col = this.#orden && this.#op.columnas.find((c) => c.clave === this.#orden.clave);
@@ -263,6 +269,10 @@ export default class Tabla {
   }
 
   #pintar() {
+    // Cargando o con error: buscar, ordenar o filtrar no lo tapa con "no hay
+    // registros"; se aplica al llegar los datos.
+    if (!this.#listo) return;
+
     const tabla = this.#contenedor.querySelector(".tabla__tabla");
     const estado = this.#contenedor.querySelector(".tabla__estado");
     const pie = this.#contenedor.querySelector(".tabla__pie");
