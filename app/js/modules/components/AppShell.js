@@ -191,6 +191,24 @@ async function pintarSede(nav) {
   poner(document, "sede-barra", `HS Dental ${sede.ciudad}`);
 }
 
+// Al poner el raton sobre un enlace del menu (o al tocarlo), el navegador se
+// adelanta y baja esa pagina: al pulsar, sale antes. Solo "prefetch": baja el HTML
+// (que no lleva datos) sin ejecutarlo; un "prerender" podria enseñar citas de hace
+// un rato. Admin queda fuera porque es PHP con sesion. Lo ignora quien no lo
+// soporta. Docs: https://developer.chrome.com/docs/web-platform/prerender-pages
+function adelantarPaginas() {
+  if (!HTMLScriptElement.supports?.("speculationrules")) return;
+  const reglas = document.createElement("script");
+  reglas.type = "speculationrules";
+  reglas.textContent = JSON.stringify({
+    prefetch: [{
+      where: { and: [{ selector_matches: ".sidebar__enlace" }, { not: { href_matches: "/pages/admin/*" } }] },
+      eagerness: "moderate",
+    }],
+  });
+  document.head.appendChild(reglas);
+}
+
 function montarBarra() {
   const wrapper = document.querySelector("body > .wrapper");
   if (!wrapper || wrapper.querySelector(":scope > .topbar")) return;
@@ -220,6 +238,7 @@ function init() {
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSidebar(); });
 
   pintarSede(nav);
+  adelantarPaginas();
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
