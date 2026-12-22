@@ -3,7 +3,7 @@ import { validationFormConfig } from "./variables.js";
 import {clientInput, form, formSubmit, inputs, serviceInput } from "./selectores.js";
 import Alert from "./components/Alert.js";
 import { openModal, openMedicoModal } from "./components/Modal.js";
-import { obtenerTabla } from "./tablas.js";
+import { obtenerTabla, tablaDe } from "./tablas.js";
 import DB from "./classes/DB_API.js";
 import UI from "./classes/UI.js";
 import { construirFacturaHtml } from "./components/facturaHtml.js";
@@ -238,7 +238,7 @@ export function setTableEventsListeners(e, objectStore, foreignKeyPropertie = nu
     //aqui hay q implementar la funcionalidad de imprimir comprobante de pago
     printPaymentReceipt(id);
   } else if (button.classList.contains("table__btn--factura")) {
-    generarFacturaDePago(id);
+    generarFacturaDePago(id, tablaDe(button));
   } else if (button.classList.contains("table__btn--invite")) {
     invitarPortal(id);
   }
@@ -310,8 +310,8 @@ async function invitarPortal(clientId) {
 // unica de facturaHtml.js y el endpoint DB.php?table=facturas (PDF + fila en
 // `facturas`). Tras generarla, ofrece avisar al paciente (email + notificacion en
 // el portal) via facturas_solicitudes.php, que ademas marca como 'generada' la
-// solicitud del portal si la hubiera.
-async function generarFacturaDePago(paymentId) {
+// solicitud del portal si la hubiera. `tabla` es la lista donde se pulso el boton.
+async function generarFacturaDePago(paymentId, tabla) {
   let payment, treatment, client, clinic;
   try {
     payment = await DB.getRecord("payments", paymentId);
@@ -430,20 +430,13 @@ async function generarFacturaDePago(paymentId) {
   const pdfUrl = ruta || `/uploads/facturas/factura_HSD-${prefijo}-${numero}.pdf`;
   window.open(pdfUrl, "_blank");
 
-  // Sustituye "Generar factura" por "Descargar factura" en esa fila (sin recargar).
-  const btnFac = document.querySelector(`.table__btn--factura[data-id="${paymentId}"]`);
-  if (btnFac) {
-    const fila = btnFac.closest("tr");
-    const a = document.createElement("a");
-    a.className = "table__btn table__btn--descargar";
-    a.href = pdfUrl;
-    a.target = "_blank";
-    a.rel = "noopener";
-    a.setAttribute("aria-label", "Descargar factura");
-    a.innerHTML = '<i class="ri-download-2-line"></i>';
-    btnFac.replaceWith(a);
-    const badge = fila && fila.querySelector(".fact-badge");
-    if (badge) { badge.className = "fact-badge fact-badge--done"; badge.textContent = "Emitida"; }
+  // La fila pasa a "Emitida" con "Descargar factura" (sin recargar). Se cambia el
+  // DATO de la tabla, no el HTML: al buscar u ordenar se vuelve a pintar desde el.
+  const pago = tabla?.filas.find((f) => String(f.id) === String(paymentId));
+  if (pago) {
+    pago.factura_estado = "generada";
+    pago.factura_ruta = pdfUrl;
+    tabla.repintar();
   }
 }
 
@@ -483,7 +476,7 @@ async function printPaymentReceipt(paymentId) {
                   </tr>
                   <tr>
                       <td><strong>ID de Pago:</strong></td>
-                      <td>${payment.id}</td>
+                      <td>${escapeHtml(payment.id)}</td>
                   </tr>
               </table>
 
@@ -493,7 +486,7 @@ async function printPaymentReceipt(paymentId) {
               <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
                   <tr>
                       <td><strong>Nombre del Paciente:</strong></td>
-                      <td>${client.nombre}</td>
+                      <td>${escapeHtml(client.nombre)}</td>
                   </tr>
               </table>
 
@@ -503,7 +496,7 @@ async function printPaymentReceipt(paymentId) {
               <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
                   <tr>
                       <td><strong>Nombre del Tratamiento:</strong></td>
-                      <td>${treatment.diagnostico}</td>
+                      <td>${escapeHtml(treatment.diagnostico)}</td>
                   </tr>
                   <tr>
                       <td><strong>Costo Total del Tratamiento:</strong></td>
@@ -521,11 +514,11 @@ async function printPaymentReceipt(paymentId) {
                   </tr>
                   <tr>
                       <td><strong>Método de Pago:</strong></td>
-                      <td>${payment.metodo_pago}</td>
+                      <td>${escapeHtml(payment.metodo_pago)}</td>
                   </tr>
                   <tr>
                       <td><strong>Notas:</strong></td>
-                      <td>${payment.notas || 'N/A'}</td>
+                      <td>${escapeHtml(payment.notas || 'N/A')}</td>
                   </tr>
                   <tr>
                       <td><strong>Fecha del Pago:</strong></td>

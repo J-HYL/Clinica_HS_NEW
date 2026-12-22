@@ -211,3 +211,8 @@ export function obtenerTabla(entidad, contenedor = document.getElementById("tabl
   }
   return tabla;
 }
+
+/** Tabla en la que esta un elemento (p. ej. el boton pulsado de una fila). */
+export function tablaDe(elemento) {
+  return instancias.get(elemento.closest(".tabla"));
+}
