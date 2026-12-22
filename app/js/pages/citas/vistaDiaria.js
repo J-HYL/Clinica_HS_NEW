@@ -31,6 +31,7 @@ const horaMin = '09:00';
 let diaActual = dateParam || hoy;
 let bloqueos = []; // [{ medico, inicio:Date, fin:Date }]
 let calendar;
+let ultimaCarga = 0; // al pasar de día deprisa, solo se pinta la última petición
 
 // Colores del evento según su estado: los tokens de estado de tokens.css,
 // el mismo criterio que la agenda del Resumen y las vistas Mes/Semana.
@@ -87,50 +88,51 @@ function toLocalISO(d) {
 // Carga (o recarga) citas y bloqueos del día visible.
 async function recargarDia() {
   if (!calendar) return;
-  calendar.removeAllEvents();
-  bloqueos = [];
+  const carga = ++ultimaCarga;
 
-  let todas;
+  let citas;
   try {
-    todas = await DB.getRecords('appointments');
+    citas = await DB.getAppointmentsBetween([`${diaActual}T00:00`, `${diaActual}T23:59`]);
   } catch (err) {
     console.error('Error cargando citas:', err);
     return;
   }
+  if (carga !== ultimaCarga) return;
 
-  todas
-    .filter(app => app.fecha && app.fecha.slice(0, 10) === diaActual)
-    .forEach(app => {
-      if (esBloqueo(app)) {
-        const { inicio, fin } = rangoBloqueo(app);
-        bloqueos.push({ medico: app.medico, inicio, fin });
-        calendar.addEvent({
-          id: app.id,
-          resourceId: app.medico,
-          title: motivoBloqueo(app),
-          start: inicio,
-          end: fin,
-          editable: false,
-          classNames: ['fc-block'],
-          extendedProps: { esBloqueo: true },
-          ...coloresEstado('bloqueado')
-        });
-      } else {
-        calendar.addEvent({
-          id: app.id,
-          resourceId: app.medico,
-          title: `${app.servicio} – ${app.cliente}`,
-          start: app.fecha,
-          extendedProps: {
-            cliente: app.cliente,
-            servicio: app.servicio,
-            medico: app.medico,
-            estado: app.estado
-          },
-          ...coloresEstado(app.estado)
-        });
-      }
-    });
+  // Se vacía ahora y no antes de pedir: así las citas no parpadean al recargar.
+  calendar.removeAllEvents();
+  bloqueos = [];
+  citas.forEach(app => {
+    if (esBloqueo(app)) {
+      const { inicio, fin } = rangoBloqueo(app);
+      bloqueos.push({ medico: app.medico, inicio, fin });
+      calendar.addEvent({
+        id: app.id,
+        resourceId: app.medico,
+        title: motivoBloqueo(app),
+        start: inicio,
+        end: fin,
+        editable: false,
+        classNames: ['fc-block'],
+        extendedProps: { esBloqueo: true },
+        ...coloresEstado('bloqueado')
+      });
+    } else {
+      calendar.addEvent({
+        id: app.id,
+        resourceId: app.medico,
+        title: `${app.servicio} – ${app.cliente}`,
+        start: app.fecha,
+        extendedProps: {
+          cliente: app.cliente,
+          servicio: app.servicio,
+          medico: app.medico,
+          estado: app.estado
+        },
+        ...coloresEstado(app.estado)
+      });
+    }
+  });
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -364,27 +366,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         medico: nuevoMedico,
         estado: nuevoEstado
       });
-      const fcEvent = calendar.getEventById(eventId);
-      if (fcEvent) {
-        fcEvent.setProp('title', `${nuevoPaciente} – ${nuevasObservac}`);
-        fcEvent.setStart(nuevoFechaHora);
-        fcEvent.setProp('resourceId', nuevoMedico);
-        fcEvent.setExtendedProp('cliente', nuevasObservac);
-        fcEvent.setExtendedProp('servicio', nuevoPaciente);
-        fcEvent.setExtendedProp('medico', nuevoMedico);
-        fcEvent.setExtendedProp('estado', nuevoEstado);
-        const c = coloresEstado(nuevoEstado);
-        fcEvent.setProp('backgroundColor', c.backgroundColor);
-        fcEvent.setProp('borderColor', c.borderColor);
-        fcEvent.setProp('textColor', c.textColor);
-      }
+      recargarDia();
     } catch (err) {
       console.error('Error al actualizar la cita:', err);
       Swal.fire('Error', 'No se pudo actualizar la cita en el servidor.', 'error');
     }
 
-    modal.classList.add('closing');
-    setTimeout(() => { modal.classList.remove('closing'); modal.close(); location.reload(); }, 200);
+    cerrarModal();
   });
 
   // --- 8) Envío del formulario (cita o bloqueo) ---
