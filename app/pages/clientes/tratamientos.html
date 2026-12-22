@@ -109,7 +109,8 @@
                     <div class="tarjeta__cuerpo">
                         <input type="file" id="pdfUpload" accept="application/pdf" hidden />
                         <div class="adjunto" id="fileInfo" hidden></div>
-                        <p class="estado-vacio" id="presupuesto-vacio"><i class="ri-file-pdf-2-line" aria-hidden="true"></i>Sin presupuesto adjunto.</p>
+                        <p class="estado-vacio" id="presupuesto-vacio" hidden><i class="ri-file-pdf-2-line" aria-hidden="true"></i>Sin presupuesto adjunto.</p>
+                        <p class="estado-error" id="presupuesto-error" role="alert" hidden><i class="ri-error-warning-line" aria-hidden="true"></i>No se pudo cargar el presupuesto.</p>
                     </div>
                 </section>
 
@@ -121,7 +122,8 @@
                     <div class="tarjeta__cuerpo">
                         <input type="file" id="imageInput" accept="image/*" hidden />
                         <div class="galeria" id="imagePreviewContainer"></div>
-                        <p class="estado-vacio" id="galeria-vacia"><i class="ri-image-2-line" aria-hidden="true"></i>Todavía no hay imágenes.</p>
+                        <p class="estado-vacio" id="galeria-vacia" hidden><i class="ri-image-2-line" aria-hidden="true"></i>Todavía no hay imágenes.</p>
+                        <p class="estado-error" id="galeria-error" role="alert" hidden><i class="ri-error-warning-line" aria-hidden="true"></i>No se pudieron cargar las imágenes.</p>
                     </div>
                 </section>
             </div>

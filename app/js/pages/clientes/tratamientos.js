@@ -172,11 +172,13 @@ const uploadBtn = document.getElementById("uploadBtn");
 const pdfUpload = document.getElementById("pdfUpload");
 const fileInfo = document.getElementById("fileInfo");
 const presupuestoVacio = document.getElementById("presupuesto-vacio");
+const presupuestoError = document.getElementById("presupuesto-error");
 
 const uploadImageBtn = document.getElementById("uploadImageBtn");
 const imageInput = document.getElementById("imageInput");
 const imagePreviewContainer = document.getElementById("imagePreviewContainer");
 const galeriaVacia = document.getElementById("galeria-vacia");
+const galeriaError = document.getElementById("galeria-error");
 const visorImagen = document.getElementById("imageModal");
 const modalImage = document.getElementById("modalImage");
 
@@ -369,26 +371,30 @@ function pintarPresupuesto(file) {
 }
 
 // Carga los adjuntos del tratamiento: imagenes a la galeria y el PDF del presupuesto.
+// Si falla, los dos bloques lo dicen: "no hay" solo sale cuando de verdad no hay.
 async function loadExistingFiles() {
+  let files = [], fallo = false;
   try {
-    const files = await DB.getRecordsP("images", currentTreatmentId);
-
-    imagePreviewContainer.innerHTML = '';
-    fileInfo.hidden = true;
-
-    files.forEach(file => {
-      if (file.tipo === "imagen") {
-        const imageUrl = `/${file.ruta}`.replace(/([^:])(\/\/+)/g, '$1/');
-        imagePreviewContainer.appendChild(crearMiniatura(imageUrl, "Imagen de tratamiento"));
-      } else if (file.tipo === "pdf") {
-        pintarPresupuesto(file);
-      }
-    });
+    files = await DB.getRecordsP("images", currentTreatmentId);
   } catch (error) {
     console.error("Error al cargar archivos:", error);
+    fallo = true;
   }
-  galeriaVacia.hidden = imagePreviewContainer.children.length > 0;
-  presupuestoVacio.hidden = !fileInfo.hidden;
+
+  imagePreviewContainer.innerHTML = '';
+  fileInfo.hidden = true;
+  files.forEach(file => {
+    if (file.tipo === "imagen") {
+      const imageUrl = `/${file.ruta}`.replace(/([^:])(\/\/+)/g, '$1/');
+      imagePreviewContainer.appendChild(crearMiniatura(imageUrl, "Imagen de tratamiento"));
+    } else if (file.tipo === "pdf") {
+      pintarPresupuesto(file);
+    }
+  });
+
+  galeriaError.hidden = presupuestoError.hidden = !fallo;
+  galeriaVacia.hidden = fallo || imagePreviewContainer.children.length > 0;
+  presupuestoVacio.hidden = fallo || !fileInfo.hidden;
 }
 
 // ---- Odontograma ----

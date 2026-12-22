@@ -100,8 +100,13 @@ function resolveDiagnostico() {
 // Carga los tratamientos del paciente en la tabla y pone su deuda total en la ficha.
 async function cargarTratamientos(patientId) {
   const tabla = await showTreatmentsByClientId(patientId);
-  const totalDeuda = (tabla?.filas || []).reduce((sum, t) => sum + parseFloat(t.deuda || 0), 0);
   const deudaPacienteSpan = document.getElementById("deuda-paciente");
+  if (!tabla) { // no se pudieron cargar: no se sabe si debe, asi que nada de "0,00 €"
+    deudaPacienteSpan.textContent = "Error";
+    deudaPacienteSpan.dataset.tono = "";
+    return;
+  }
+  const totalDeuda = tabla.filas.reduce((sum, t) => sum + parseFloat(t.deuda || 0), 0);
   deudaPacienteSpan.textContent = euros(totalDeuda);
   deudaPacienteSpan.dataset.tono = totalDeuda > 0 ? "peligro" : "";
 }
