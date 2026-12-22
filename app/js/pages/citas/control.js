@@ -38,10 +38,8 @@ const selectEstadoEdit      = document.getElementById("edit-estado");
 
 // Abre el modal y rellena los campos
 function openEditModal(id) {
-  DB.getRecords("appointments")
-    .then(apps => {
-      const app = apps.find(a => a.id === id);
-      if (!app) throw new Error("Cita no encontrada");
+  DB.getRecord("appointments", id)
+    .then(app => {
       inputServicioEdit.value      = app.servicio || "";
       inputObservacionesEdit.value = app.cliente  || "";
       inputFechaHoraEdit.value     = app.fecha.slice(0,16);

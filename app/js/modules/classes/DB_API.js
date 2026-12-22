@@ -170,10 +170,16 @@ class DB {
     return await res.json();
   }
 
-  async getMonthlyAppointments([start, end]) {
+  /**
+   * Citas y bloqueos entre dos momentos (ambos incluidos), por orden de fecha.
+   * Usar SIEMPRE esta para el calendario: getRecords("appointments") trae todas
+   * las citas de la historia de la clinica.
+   * @param {[string, string]} rango  ['AAAA-MM-DDTHH:MM', 'AAAA-MM-DDTHH:MM'] en hora local
+   */
+  async getAppointmentsBetween([start, end]) {
     const params = new URLSearchParams({ table: 'appointments', start, end });
     const res = await fetch(`${this.baseUrl}?${params}`, { credentials: 'include' });
-    if (!res.ok) throw new Error('Error al obtener citas mensuales');
+    if (!res.ok) throw new Error('Error al obtener las citas');
     const data = await res.json();
     return this._normalizeDatesArray(data);
   }

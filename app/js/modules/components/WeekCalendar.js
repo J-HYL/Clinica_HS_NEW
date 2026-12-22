@@ -147,10 +147,7 @@ export function renderSemana() {
   }
 
   // --- Cargar y colocar las citas de la semana ---
-  const desde = ymd(lunes);
-  const hasta = ymd(new Date(domingo.getFullYear(), domingo.getMonth(), domingo.getDate() + 1)); // exclusivo
-
-  DB.getRecords("appointments")
+  DB.getAppointmentsBetween([`${ymd(lunes)}T00:00`, `${ymd(domingo)}T23:59`])
     .then(apps => {
       const porDia = Array.from({ length: 7 }, () => []);
 
@@ -159,7 +156,6 @@ export function renderSemana() {
         if (gabineteActual !== "all" && (a.medico || "") !== gabineteActual) return;
 
         const diaISO = a.fecha.slice(0, 10);
-        if (diaISO < desde || diaISO >= hasta) return;
         const idx = dias.findIndex(d => ymd(d) === diaISO);
         if (idx < 0) return;
 

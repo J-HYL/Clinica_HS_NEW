@@ -8,6 +8,7 @@ import DB from "./classes/DB_API.js";
 import UI from "./classes/UI.js";
 import { construirFacturaHtml } from "./components/facturaHtml.js";
 import { escapeHtml } from "./html.js";
+import { fechaISO } from "./formato.js";
 
 const URLParams = new URLSearchParams(window.location.search);
 const requiredValidation = validationFormConfig.required;
@@ -189,16 +190,10 @@ export function showTreatmentsByClientId(clientId) {
 const pintarCitas = (rows) => obtenerTabla("appointments").datos(rows);
 
 export function getAppointments(callback = pintarCitas) {
-  DB.getRecords("appointments")
+  // Solo citas de hoy (día local) en adelante.
+  DB.getAppointmentsBetween([`${fechaISO()}T00:00`, "9999-12-31T23:59"])
     .then(appointments => {
-      // Fecha de hoy en formato local 'YYYY-MM-DD' para comparar por día.
-      const now = new Date();
-      const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-
       const rows = appointments
-        // Solo citas de hoy en adelante (compara la parte 'YYYY-MM-DD').
-        // El orden ISO coincide con el cronológico y descarta '0000-00-00'.
-        .filter(app => app.fecha && app.fecha.slice(0, 10) >= todayStr)
         .map(app => ({
           id:      app.id,
           Paciente: app.servicio,

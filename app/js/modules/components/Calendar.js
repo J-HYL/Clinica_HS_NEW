@@ -47,7 +47,7 @@ export function renderCalendar() {
 
     //Get monthly appointments. Rango en dia LOCAL (toISOString() lo pasaria a UTC
     //y se perderia el ultimo dia del mes y entraria el ultimo del anterior).
-    DB.getMonthlyAppointments([`${fechaISO(firstMonthDate)}T00:00`, `${fechaISO(lastMonthDate)}T23:59`])
+    DB.getAppointmentsBetween([`${fechaISO(firstMonthDate)}T00:00`, `${fechaISO(lastMonthDate)}T23:59`])
         .then(appointments => {
             displayAppointmentsInCalendar(appointments);
         })
