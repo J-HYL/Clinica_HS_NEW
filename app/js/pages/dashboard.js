@@ -44,16 +44,18 @@ function pintarCabecera() {
 }
 
 async function cargarResumen() {
+  // Si ya se ha pasado de dia, la agenda la pinta verDia(): esta respuesta es la de hoy.
+  const agendaSinTocar = () => ultimaPeticionAgenda === 0;
   try {
     const datos = await DB.getDashboard(hoy);
     pintarIndicadores(indicadores, datos);
-    pintarAgenda(agenda, datos.fecha, datos.agenda, true);
+    if (agendaSinTocar()) pintarAgenda(agenda, datos.fecha, datos.agenda, true);
     pintarRecientes(recientes, datos.recientes);
     marcarContador("citas", datos.citas.pendientes_hoy);
   } catch (err) {
     const mensaje = mensajeError(err);
     indicadoresError(indicadores, ["citas", "pendientes", "clientes"]);
-    agendaError(agenda, mensaje);
+    if (agendaSinTocar()) agendaError(agenda, mensaje);
     recientesError(recientes, mensaje);
   }
 }
