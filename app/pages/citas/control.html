@@ -9,7 +9,6 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css" integrity="sha512-XcIsjKMcuVe0Ucj/xgIXQnytNwBttJbNjltBV18IOnru2lDPe9KRRyvCXw6Y5H415vbBLRm8+q6fmLUU7DfO6Q==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
     <!-- Styles -->
-    <link rel="stylesheet" href="/css/lib/datatables.min.css" />
     <link rel="stylesheet" href="/css/pages/controlCitas.css">
    
     <!-- Favicon -->
@@ -18,52 +17,23 @@
     <link rel="shortcut icon" href="assets/favicon/favicon-96x96.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png" />
     <link rel="manifest" href="/assets/favicon/site.webmanifest"/>
-    <style>
-        .modal__card{
-            padding-right: 1rem;
-            padding-left: 1rem;
-
-        }
-    </style>
 </head>
 <body>
     <nav class="sidebar" id="sidebar"></nav>
 
     <div class="wrapper">
-        <header class="header">
-            <div class="header__group">
-                <button class="header__menu" aria-label="Abrir Sidebar">
-                    <i class="ri-menu-line"></i>
-                </button>
-                <h1 class="header__heading">HS Dental - <span>Citas</span></h1>
-            </div>
-        </header>
+        <h1 class="page-title">Citas</h1>
 
-        <main class="container main">
-            <div class="main__group">
-                <h3 class="container__heading">Citas Agendadas</h3>
-                <div class="main__actions">
-                    <a href="calendario.html" class="main__action"><span>Calendario</span> <i class="ri-calendar-schedule-fill"></i></a>
-                    <a href="vista_diaria.html" class="main__action"><span>Crear Cita</span> <i class="ri-add-line"></i></a>
+        <section class="tarjeta lista">
+            <div class="tarjeta__cabecera">
+                <h2 class="tarjeta__titulo">Citas Agendadas</h2>
+                <div class="lista__acciones">
+                    <a href="calendario.html" class="boton boton--secundario boton--pequeno"><i class="ri-calendar-schedule-line" aria-hidden="true"></i> Calendario</a>
+                    <a href="vista_diaria.html" class="boton boton--primario boton--pequeno"><i class="ri-add-line" aria-hidden="true"></i> Crear Cita</a>
                 </div>
             </div>
-            <div class="main__loading">
-                <div class="sk-chase">
-                    <div class="sk-chase-dot"></div>
-                    <div class="sk-chase-dot"></div>
-                    <div class="sk-chase-dot"></div>
-                    <div class="sk-chase-dot"></div>
-                    <div class="sk-chase-dot"></div>
-                    <div class="sk-chase-dot"></div>
-                </div>
-                <p class="loading__message">Obteniendo los registros...</p>
-            </div>
-            <div class="main__empty">
-                <img src="/assets/svg/empty-illustration.svg" alt="Not Found Records Illustration">
-                <p class="empty__message">No se encontraron registros para esta sección...</p>
-            </div>
-            <table id="table"></table>
-        </main>
+            <div id="table"></div>
+        </section>
     </div>
     <!--Modal del estado-->
     <dialog class="modal" id="state-modal" role="dialog" aria-labelledby="Actualizar estado de Cita" aria-describedby="Modal para Actualizar el Estado de una Cita">
@@ -74,7 +44,7 @@
                 <button type="button" class="modal__close" aria-label="Cerrar Modal"><i class="ri-close-line"></i></button>
             </header>
             
-            <form class="modal__form">
+            <form class="modal__body">
                 <div class="form__group">
                     <label for="estado" class="form__label">Estado</label>
                     <select name="estado" id="estado" class="form__input form__input--select form__input--modal"> 
@@ -104,7 +74,7 @@
                     </button>
                 </header>
 
-                <form class="modal__form">
+                <form class="modal__body">
                     <div class="form__group">
                     <label for="medico" class="form__label">Gabinete</label>
                     <select name="medico" id="medico"
@@ -136,7 +106,7 @@
                     </button>
                 </header>
 
-                <form action="#" class="form">
+                <form action="#" class="form modal__body">
                     <div class="form__group">
                     <label for="edit-servicio" class="form__label">Paciente</label>
                     <input
@@ -199,7 +169,6 @@
 
     <!-- Dependencies -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="/js/lib/datatables.min.js"></script>
 
     <script src="/js/main.js" type="module"></script>
     <script src="/js/pages/citas/control.js" type="module"></script>

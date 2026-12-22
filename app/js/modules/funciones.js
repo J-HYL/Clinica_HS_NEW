@@ -3,8 +3,7 @@ import { validationFormConfig } from "./variables.js";
 import {clientInput, form, formSubmit, inputs, serviceInput } from "./selectores.js";
 import Alert from "./components/Alert.js";
 import { openModal, openMedicoModal } from "./components/Modal.js";
-import { createTableInstance } from "./components/Datatables.js";
-import { hideSpinnerSection } from "./components/Spinner.js";
+import { obtenerTabla, tablaDe } from "./tablas.js";
 import DB from "./classes/DB_API.js";
 import UI from "./classes/UI.js";
 import { construirFacturaHtml } from "./components/facturaHtml.js";
@@ -124,9 +123,11 @@ function checkFormAction(objectStore) {
 // ---- Fin de integración de checkFormAction ----
 
 //Function to configure the form according to the action (add or edit)
-export function configureActionForm(objectStore) {
+// Con ?id= la ficha pasa a edicion: titulo propio ("Editar paciente"...),
+// "Guardar cambios" y los datos del registro en el formulario.
+export function configureActionForm(objectStore, titulo) {
     const id = getURLId();
-    if (id) UI.showFormEditMode(objectStore, id);
+    if (id) UI.showFormEditMode(objectStore, id, titulo);
 }
 
 export function getURLId() {
@@ -152,37 +153,42 @@ export function showSelectRecords(){
         .catch(error => Alert.showStatusAlert("error", "¡Error!", error.message, reloadPage))
 }
 
-//* Datatables Functions
+//* Tablas (componente unico Tabla.js; columnas de cada entidad en tablas.js)
 
-function displayRecordsInTable(records){
-  if ($.fn.DataTable.isDataTable('#table')) {
-    $('#table').DataTable().clear().destroy();
+/**
+ * Carga registros en la tabla #table de la pagina: "cargando" mientras llegan,
+ * los datos al llegar, o el error dentro de la propia tabla (sin bloquear la
+ * pagina). Devuelve la Tabla (o null si fallo) para quien quiera resaltar una
+ * fila o leer los datos.
+ */
+async function cargarEnTabla(entidad, peticion) {
+  const tabla = obtenerTabla(entidad);
+  tabla.cargando();
+  try {
+    return tabla.datos(await peticion);
+  } catch (error) {
+    tabla.error(escapeHtml(error.message || "No se pudieron cargar los registros."));
+    return null;
   }
-    createTableInstance(records);
-    hideSpinnerSection();
 }
 
-//Function to show the records in the datatable
 export function showRecords(objectStore) {
-    DB.getRecords(objectStore)
-        .then(records => displayRecordsInTable(records))
-        .catch(error => Alert.showStatusAlert("error", "¡Error!", error.message, reloadPage))
+    return cargarEnTabla(objectStore, DB.getRecords(objectStore));
 }
+
 export function showRecordsP(objectStore, id = null) {
-     DB.getRecordsP(objectStore, id) // Usa getRecordsP y pasa el ID
-        .then(records => displayRecordsInTable(records))
-        .catch(error => Alert.showStatusAlert("error", "¡Error!", error.message, reloadPage))
+    return cargarEnTabla(objectStore, DB.getRecordsP(objectStore, id));
 }
 
 // Trae solo los tratamientos del paciente (en vez de la tabla completa de la
 // clinica) para la vista de historia clinica.
 export function showTreatmentsByClientId(clientId) {
-    return DB.getTreatmentsByClientId(clientId)
-        .then(records => displayRecordsInTable(records))
-        .catch(error => Alert.showStatusAlert("error", "¡Error!", error.message, reloadPage))
+    return cargarEnTabla("treatments", DB.getTreatmentsByClientId(clientId));
 }
 
-export function getAppointments(callback = displayRecordsInTable) {
+const pintarCitas = (rows) => obtenerTabla("appointments").datos(rows);
+
+export function getAppointments(callback = pintarCitas) {
   DB.getRecords("appointments")
     .then(appointments => {
       // Fecha de hoy en formato local 'YYYY-MM-DD' para comparar por día.
@@ -232,7 +238,7 @@ export function setTableEventsListeners(e, objectStore, foreignKeyPropertie = nu
     //aqui hay q implementar la funcionalidad de imprimir comprobante de pago
     printPaymentReceipt(id);
   } else if (button.classList.contains("table__btn--factura")) {
-    generarFacturaDePago(id);
+    generarFacturaDePago(id, tablaDe(button));
   } else if (button.classList.contains("table__btn--invite")) {
     invitarPortal(id);
   }
@@ -262,7 +268,6 @@ async function invitarPortal(clientId) {
       showCancelButton: true,
       confirmButtonText: "Guardar y continuar",
       cancelButtonText: "Cancelar",
-      confirmButtonColor: "#5671eb",
       inputValidator: (v) => (!v || !emailValido(v.trim()) ? "Introduce un email válido" : undefined),
     });
     if (!nuevo) return;
@@ -281,7 +286,6 @@ async function invitarPortal(clientId) {
     showCancelButton: true,
     confirmButtonText: "Enviar invitación",
     cancelButtonText: "Cancelar",
-    confirmButtonColor: "#5671eb",
   });
   if (!conf.isConfirmed) return;
 
@@ -306,8 +310,8 @@ async function invitarPortal(clientId) {
 // unica de facturaHtml.js y el endpoint DB.php?table=facturas (PDF + fila en
 // `facturas`). Tras generarla, ofrece avisar al paciente (email + notificacion en
 // el portal) via facturas_solicitudes.php, que ademas marca como 'generada' la
-// solicitud del portal si la hubiera.
-async function generarFacturaDePago(paymentId) {
+// solicitud del portal si la hubiera. `tabla` es la lista donde se pulso el boton.
+async function generarFacturaDePago(paymentId, tabla) {
   let payment, treatment, client, clinic;
   try {
     payment = await DB.getRecord("payments", paymentId);
@@ -355,7 +359,6 @@ async function generarFacturaDePago(paymentId) {
       showCancelButton: true,
       confirmButtonText: "Generar",
       cancelButtonText: "Cancelar",
-      confirmButtonColor: "#5671eb",
     });
     if (!conf.isConfirmed) return;
   }
@@ -399,7 +402,6 @@ async function generarFacturaDePago(paymentId) {
     showCancelButton: true,
     confirmButtonText: "Sí, avisar",
     cancelButtonText: "No",
-    confirmButtonColor: "#34c759",
   });
 
   // Registrar SIEMPRE la generacion (marca la solicitud del portal como 'generada'
@@ -428,20 +430,13 @@ async function generarFacturaDePago(paymentId) {
   const pdfUrl = ruta || `/uploads/facturas/factura_HSD-${prefijo}-${numero}.pdf`;
   window.open(pdfUrl, "_blank");
 
-  // Sustituye "Generar factura" por "Descargar factura" en esa fila (sin recargar).
-  const btnFac = document.querySelector(`.table__btn--factura[data-id="${paymentId}"]`);
-  if (btnFac) {
-    const fila = btnFac.closest("tr");
-    const a = document.createElement("a");
-    a.className = "table__btn table__btn--descargar";
-    a.href = pdfUrl;
-    a.target = "_blank";
-    a.rel = "noopener";
-    a.setAttribute("aria-label", "Descargar factura");
-    a.innerHTML = '<i class="ri-download-2-line"></i>';
-    btnFac.replaceWith(a);
-    const badge = fila && fila.querySelector(".fact-badge");
-    if (badge) { badge.className = "fact-badge fact-badge--done"; badge.textContent = "Emitida"; }
+  // La fila pasa a "Emitida" con "Descargar factura" (sin recargar). Se cambia el
+  // DATO de la tabla, no el HTML: al buscar u ordenar se vuelve a pintar desde el.
+  const pago = tabla?.filas.find((f) => String(f.id) === String(paymentId));
+  if (pago) {
+    pago.factura_estado = "generada";
+    pago.factura_ruta = pdfUrl;
+    tabla.repintar();
   }
 }
 
@@ -481,7 +476,7 @@ async function printPaymentReceipt(paymentId) {
                   </tr>
                   <tr>
                       <td><strong>ID de Pago:</strong></td>
-                      <td>${payment.id}</td>
+                      <td>${escapeHtml(payment.id)}</td>
                   </tr>
               </table>
 
@@ -491,7 +486,7 @@ async function printPaymentReceipt(paymentId) {
               <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
                   <tr>
                       <td><strong>Nombre del Paciente:</strong></td>
-                      <td>${client.nombre}</td>
+                      <td>${escapeHtml(client.nombre)}</td>
                   </tr>
               </table>
 
@@ -501,7 +496,7 @@ async function printPaymentReceipt(paymentId) {
               <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
                   <tr>
                       <td><strong>Nombre del Tratamiento:</strong></td>
-                      <td>${treatment.diagnostico}</td>
+                      <td>${escapeHtml(treatment.diagnostico)}</td>
                   </tr>
                   <tr>
                       <td><strong>Costo Total del Tratamiento:</strong></td>
@@ -519,11 +514,11 @@ async function printPaymentReceipt(paymentId) {
                   </tr>
                   <tr>
                       <td><strong>Método de Pago:</strong></td>
-                      <td>${payment.metodo_pago}</td>
+                      <td>${escapeHtml(payment.metodo_pago)}</td>
                   </tr>
                   <tr>
                       <td><strong>Notas:</strong></td>
-                      <td>${payment.notas || 'N/A'}</td>
+                      <td>${escapeHtml(payment.notas || 'N/A')}</td>
                   </tr>
                   <tr>
                       <td><strong>Fecha del Pago:</strong></td>
@@ -599,20 +594,9 @@ export function formatTitle(title){
     return title.charAt(0).toUpperCase() + title.slice(1).replace(/_/g, ' ');
 }
 
-// Formatea una fecha de BD ('YYYY-MM-DD[ T]HH:MM[:SS]' o 'YYYY-MM-DD') al
-// formato de Windows español: 'DD/MM/YYYY' o 'DD/MM/YYYY HH:MM'.
-// Trabaja sobre el string (sin new Date) para no desfasar por zona horaria.
-export function formatFecha(value){
-    if (!value) return "";
-    const [datePart, timePart = ""] = String(value).replace("T", " ").split(" ");
-    const [y, m, d] = datePart.split("-");
-    if (!y || !m || !d) return String(value); // formato no reconocido
-    if (y === "0000") return "";              // fecha basura ('0000-00-00')
-    let out = `${d}/${m}/${y}`;
-    const [hh, mm] = timePart.split(":");
-    if (hh && mm) out += ` ${hh}:${mm}`;
-    return out;
-}
+// formatFecha vive en formato.js (formateadores comunes); se reexporta aqui
+// para los modulos que ya lo importaban de funciones.js.
+export { formatFecha } from "./formato.js";
 
 //* Calendar Functions
 export function formatDateString(date){
@@ -637,22 +621,3 @@ export function formatDateString(date){
     }
 }
 
-export function formatTime(date) {
-    let hours = date.getHours();
-    const minutes = String(date.getMinutes()).padStart(2, '0');
-    const timePeriod = hours >= 12 ? 'pm' : 'am';
-    hours = hours % 12 || 12;
-    return `${hours}:${minutes} ${timePeriod}`;
-}
-export function toCustomISOFormat(date) {
-    return date.toISOString().slice(0, 16);
-}
-export function getDailyRange(){
-    const today = new Date();
-    const todayStr = today.toISOString().split("T")[0];
-    return [todayStr + "T00:00", todayStr + "T23:59"];
-}
-export function formatDateRange(range) {
-    const [start, end] = range.map(d => d.toISOString().split("T")[0]);
-    return [start + "T00:00", end + "T23:59"];
-}

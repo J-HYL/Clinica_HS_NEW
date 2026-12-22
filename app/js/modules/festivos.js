@@ -10,6 +10,7 @@
 //         y BOE-A-2026-21254 https://www.boe.es/buscar/doc.php?id=BOE-A-2026-21254
 //
 // Solo festivos autonómicos/nacionales: los locales (Alcorcón, Móstoles) no van aquí.
+// Las fechas van en día LOCAL: usa fechaISO() de formato.js para construirlas.
 
 const FESTIVOS = {
     // 2026
@@ -39,11 +40,6 @@ const FESTIVOS = {
     "2027-12-08": "Inmaculada Concepción",
     "2027-12-25": "Natividad del Señor",
 };
-
-/** Fecha local AAAA-MM-DD (mes 0-11, como en Date). */
-export function fechaISO(year, month, day) {
-    return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-}
 
 /** Nombre del festivo de esa fecha (AAAA-MM-DD) o null si es laborable. */
 export function festivo(iso) {

@@ -1,0 +1,492 @@
+/* ui.css — Piezas basicas del diseño, comunes a todas las pantallas:
+   botones, tarjetas, pastillas de estado y estados vacio/error.
+   Solo usan tokens (tokens.css). Lo propio de una pantalla va en su CSS. */
+
+/* ---------------------------------------------------------------- Botones */
+.boton{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: var(--hs-radio);
+    font-size: .875rem;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.boton i{ font-size: 1.05em; }
+
+.boton--primario{
+    background: var(--hs-acento);
+    color: #fff;
+    box-shadow: var(--hs-sombra-boton);
+}
+.boton--primario:hover{ background: var(--hs-acento-hover); }
+
+.boton--secundario{
+    background: var(--hs-superficie);
+    border-color: var(--hs-borde);
+    color: var(--hs-texto);
+}
+.boton--secundario:hover{ background: var(--hs-hover); }
+
+.boton--fantasma{
+    background: transparent;
+    color: var(--hs-texto-suave);
+}
+.boton--fantasma:hover{ background: var(--hs-hover); color: var(--hs-texto); }
+
+.boton--pequeno{
+    min-height: 32px;
+    padding: 0 12px;
+    border-radius: var(--hs-radio-sm);
+    font-size: .75rem;
+}
+
+/* Boton cuadrado solo con icono (necesita aria-label). */
+.boton--icono{
+    width: 32px;
+    min-height: 32px;
+    padding: 0;
+    border-radius: var(--hs-radio-sm);
+}
+
+.boton:disabled{
+    opacity: .45;
+    cursor: default;
+    pointer-events: none;
+}
+
+/* Enlace de texto con acento ("Ver todos"). */
+.enlace{
+    color: var(--hs-acento);
+    font-size: .75rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+.enlace:hover{ text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------------------------------------------------------------- Campos
+   Los usan formularios, modales y filtros de todas las pantallas. */
+.form__group{
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form__group--hidden{ display: none; }
+
+.form__label{
+    font-size: .8125rem;
+    font-weight: 600;
+    color: var(--hs-texto);
+}
+
+.form__input, .form__textarea{
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--hs-borde-control);
+    border-radius: var(--hs-radio-sm);
+    background-color: var(--hs-superficie);
+    color: var(--hs-texto-fuerte);
+    font-size: .875rem;
+    font-weight: 400;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.form__input::placeholder, .form__textarea::placeholder{ color: var(--hs-texto-tenue); }
+
+.form__input--select{
+    appearance: none;
+    padding-right: 40px;
+    background-image: url('../../assets/svg/chevron-down.svg');
+    background-position: right 12px center;
+    background-repeat: no-repeat;
+    background-size: 16px 16px;
+}
+
+.form__input:focus-visible, .form__textarea:focus-visible{
+    outline: none;
+    border-color: var(--hs-acento-claro);
+    box-shadow: var(--hs-foco);
+}
+
+.form__input.error{ border-color: var(--hs-peligro-marca); }
+.form__input.error + span{ color: var(--hs-peligro); }
+.form__input.error:focus-visible{ box-shadow: 0 0 0 3px var(--hs-peligro-suave); }
+
+/* ---------------------------------------------------------------- Tarjetas */
+.tarjeta{
+    background: var(--hs-superficie);
+    border: 1px solid var(--hs-borde);
+    border-radius: var(--hs-radio-lg);
+    box-shadow: var(--hs-sombra-tarjeta);
+    min-width: 0;
+}
+
+.tarjeta__cabecera{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--hs-borde-suave);
+}
+
+.tarjeta__titulo{
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--hs-texto-fuerte);
+}
+
+.tarjeta__subtitulo{
+    margin-top: 4px;
+    font-size: .75rem;
+    color: var(--hs-texto-suave);
+}
+
+.tarjeta__cuerpo{ padding: 20px; }
+
+/* ---------------------------------------------------------------- Pastillas
+   Etiqueta pequeña de estado. Variante por estado con data-estado. */
+.pastilla{
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: var(--hs-radio-pastilla);
+    background: var(--hs-neutro-suave);
+    color: var(--hs-neutro);
+    font-size: .6875rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.pastilla[data-estado="pendiente"],
+.pastilla[data-tono="aviso"]{ background: var(--hs-aviso-suave); color: var(--hs-aviso); }
+.pastilla[data-estado="completada"],
+.pastilla[data-tono="exito"]{ background: var(--hs-exito-suave); color: var(--hs-exito); }
+.pastilla[data-estado="cancelada"],
+.pastilla[data-tono="peligro"]{ background: var(--hs-peligro-suave); color: var(--hs-peligro); }
+.pastilla[data-tono="acento"]{ background: var(--hs-acento-suave); color: var(--hs-acento); }
+
+/* Pastilla que ademas es boton (p. ej. el estado de una cita, que abre su modal). */
+.pastilla--boton{
+    border: 0;
+    font-family: inherit;
+    cursor: pointer;
+    transition: box-shadow .15s ease;
+}
+.pastilla--boton:hover{ box-shadow: inset 0 0 0 1px currentColor; }
+
+/* Iniciales del paciente en un circulo. */
+.iniciales{
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--hs-acento-mas-suave);
+    color: var(--hs-acento);
+    font-size: .6875rem;
+    font-weight: 600;
+}
+
+/* ---------------------------------------------------------------- Estados */
+.estado-vacio,
+.estado-error{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 32px 16px;
+    text-align: center;
+    font-size: .8125rem;
+    color: var(--hs-texto-suave);
+}
+.estado-vacio i,
+.estado-error i{ font-size: 1.5rem; color: var(--hs-texto-tenue); }
+.estado-error{ color: var(--hs-peligro); }
+.estado-error i{ color: var(--hs-peligro-marca); }
+
+/* Texto solo para lectores de pantalla. */
+.solo-lector{
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- Control segmentado
+   Opciones excluyentes en una sola pieza. La activa se marca con el atributo
+   accesible que toque: aria-current="page" (enlaces Mes/Semana/Día del calendario),
+   aria-pressed="true" (filtro de gabinete) o aria-selected="true" (pestañas
+   Cita/Bloquear de la vista diaria, Facturas/Pagos del Admin). */
+.segmentado{
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    background: var(--hs-fondo);
+    border: 1px solid var(--hs-borde-suave);
+    border-radius: var(--hs-radio);
+}
+
+.segmentado__opcion{
+    display: inline-flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--hs-radio-sm);
+    background: transparent;
+    color: var(--hs-texto-suave);
+    font-size: .8125rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+
+.segmentado__opcion:hover{ color: var(--hs-texto); }
+
+.segmentado__opcion:is([aria-current="page"], [aria-pressed="true"], [aria-selected="true"]){
+    background: var(--hs-superficie);
+    color: var(--hs-acento);
+    box-shadow: 0 0 0 1px var(--hs-borde), var(--hs-sombra-tarjeta);
+}
+
+/* ---------------------------------------------------------------- Ficha
+   Pantalla de UNA entidad: fichas de alta/edicion (form.css), ficha del
+   paciente y del tratamiento (pages/ficha.css).
+   <main class="ficha">
+     <a class="ficha__volver">       <- vuelve a la pantalla de arriba
+     <div class="ficha__cabecera">   <- h1.page-title (+ .ficha__intro) y acciones */
+.ficha{
+    max-width: 1120px;
+    container: ficha / inline-size;
+}
+
+/* align-self: dentro de una .ficha flex no ocupa todo el ancho (la fila
+   entera seria clicable). */
+.ficha__volver{
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    margin-top: 24px;
+    color: var(--hs-texto-suave);
+    font-size: .8125rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color .15s ease;
+}
+.ficha__volver:hover{ color: var(--hs-texto-fuerte); }
+.ficha__volver i{ font-size: 1rem; }
+
+.ficha__cabecera{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 16px;
+    margin-top: 8px;
+}
+
+.ficha .page-title{
+    margin-top: 0;
+    overflow-wrap: anywhere;
+}
+
+.ficha__intro{
+    margin-top: 6px;
+    font-size: .8125rem;
+    color: var(--hs-texto-suave);
+}
+
+@media (min-width: 1024px){
+    .ficha__volver{ margin-top: 32px; }
+}
+
+/* ---------------------------------------------------------------- Barra de acciones
+   Cancelar / Guardar fija abajo mientras se rellena un formulario (fichas de
+   alta, presupuesto, factura); al final de la pagina se queda en su sitio.
+   Ocupa todo el ancho del contenido y llega al borde inferior. A la derecha
+   deja sitio a la burbuja de soporte (Soporte.js: 60px a 16-24px del borde).
+   .barra-acciones__aviso: mensaje a la izquierda (lo que falta por rellenar). */
+.barra-acciones{
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: 24px calc(var(--hs-margen-x) * -1) 0;
+    padding: 12px calc(var(--hs-margen-x) + 76px) calc(12px + env(safe-area-inset-bottom)) var(--hs-margen-x);
+    background: color-mix(in srgb, var(--hs-fondo) 92%, transparent);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--hs-borde);
+}
+
+.wrapper:has(.barra-acciones){ padding-bottom: 0; }
+
+/* En PRE la marquesina de entorno.js ocupa 34px abajo. */
+body:has(#pre-env-banner) .barra-acciones{ bottom: 34px; }
+
+.barra-acciones .boton{ min-height: 44px; }
+
+.barra-acciones__aviso{
+    margin-right: auto;
+    font-size: .8125rem;
+    color: var(--hs-peligro);
+}
+
+/* Movil: los botones se reparten el ancho (el principal, mas). */
+@media (max-width: 639px){
+    .barra-acciones .boton{ flex: 1 1 auto; }
+    .barra-acciones .boton--primario{ flex-grow: 2; }
+}
+
+/* ---------------------------------------------------------------- Filtros de una lista
+   Fila de filtros sobre una tabla (inventario, visitas). Los campos son los
+   comunes (.form__label + .form__input); esto solo los coloca. Escrito de movil
+   hacia arriba a proposito: dos columnas y, desde 601px, todos en fila (al
+   reves, una regla que cayera mas abajo podria reventar el movil sin que se
+   note en el escritorio).
+   .filtros__group--ancho ocupa la fila entera en el movil. --buscar tambien, y
+   ademas crece en escritorio y esconde su etiqueta en el movil (el placeholder
+   ya dice lo que hace; la etiqueta sigue para lectores de pantalla). */
+.filtros{
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 12px 8px;
+    margin-top: 20px;
+}
+
+.filtros__group{
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;   /* sin esto un item de la rejilla no baja de su contenido y desborda */
+}
+
+.filtros__group--ancho,
+.filtros__group--buscar,
+.filtros__check{ grid-column: 1 / -1; }
+
+.filtros__group--buscar .form__label{
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.filtros__check{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--hs-texto);
+    font-size: .875rem;
+    cursor: pointer;
+}
+
+.filtros__check input{
+    width: 16px;
+    height: 16px;
+    accent-color: var(--hs-acento);
+    cursor: pointer;
+}
+
+@media (min-width: 601px){
+    .filtros{
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 16px;
+    }
+
+    .filtros__group--buscar{ flex: 1 1 240px; }
+
+    .filtros__group--buscar .form__label{
+        position: static;
+        width: auto;
+        height: auto;
+        clip-path: none;
+    }
+
+    .filtros .form__input{ min-width: 200px; }
+
+    .filtros__check{ padding-bottom: 10px; }
+}
+
+/* ---------------------------------------------------------------- Avisos (SweetAlert2)
+   Tema comun de los Swal del panel. SweetAlert2 (11.2x) se tematiza con sus
+   variables --swal2-*, que define en :root; aqui se les dan los tokens en
+   .swal2-container, asi que el color que pase una llamada con
+   confirmButtonColor (lo pone Swal en el propio boton) sigue mandando.
+   Confirmar = acento; cancelar = como .boton--secundario. Las llamadas NO ponen
+   confirmButtonColor salvo las que borran o rechazan ("var(--hs-peligro)") o
+   confirman algo positivo ("var(--hs-exito)"). */
+.swal2-container{
+    --swal2-backdrop: var(--hs-velo);
+    --swal2-border-radius: var(--hs-radio-lg);
+    --swal2-color: var(--hs-texto);
+    --swal2-outline: var(--hs-foco);
+    --swal2-input-border: 1px solid var(--hs-borde-control);
+    --swal2-input-border-radius: var(--hs-radio-sm);
+    --swal2-input-focus-border: 1px solid var(--hs-acento);
+    --swal2-input-focus-box-shadow: var(--hs-foco);
+    --swal2-validation-message-background: var(--hs-peligro-suave);
+    --swal2-validation-message-color: var(--hs-peligro);
+    --swal2-footer-border-color: var(--hs-borde-suave);
+    --swal2-close-button-color: var(--hs-texto-tenue);
+    --swal2-timer-progress-bar-background: var(--hs-acento-claro);
+    --swal2-confirm-button-background-color: var(--hs-acento);
+    --swal2-confirm-button-border-radius: var(--hs-radio);
+    --swal2-confirm-button-box-shadow: var(--hs-sombra-boton);
+    --swal2-deny-button-background-color: var(--hs-peligro);
+    --swal2-deny-button-border-radius: var(--hs-radio);
+    --swal2-cancel-button-background-color: var(--hs-superficie);
+    --swal2-cancel-button-color: var(--hs-texto);
+    --swal2-cancel-button-border-radius: var(--hs-radio);
+    --swal2-cancel-button-box-shadow: inset 0 0 0 1px var(--hs-borde);
+}
+
+.swal2-popup{ font-family: var(--hs-fuente); }
+
+.swal2-title{
+    color: var(--hs-texto-fuerte);
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.swal2-html-container{
+    color: var(--hs-texto-suave);
+    font-size: .9375rem;
+}
+
+.swal2-styled{
+    font-size: .875rem;
+    font-weight: 600;
+}

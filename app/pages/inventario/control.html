@@ -9,8 +9,6 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css" integrity="sha512-XcIsjKMcuVe0Ucj/xgIXQnytNwBttJbNjltBV18IOnru2lDPe9KRRyvCXw6Y5H415vbBLRm8+q6fmLUU7DfO6Q==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
     <!-- Styles -->
-    <!-- Sin datatables: esta sección tiene su propio listado (TablaInventario.js),
-         que en el móvil se ve como tarjetas en vez de una tabla apretada. -->
     <link rel="stylesheet" href="/css/pages/control.css">
     <link rel="stylesheet" href="/css/pages/inventario.css">
 
@@ -29,17 +27,10 @@
     <nav class="sidebar" id="sidebar"></nav>
 
     <div class="wrapper">
-        <header class="header">
-            <div class="header__group">
-                <button class="header__menu" aria-label="Abrir Sidebar">
-                    <i class="ri-menu-line"></i>
-                </button>
-                <h1 class="header__heading">HS Dental - <span>Inventario</span></h1>
-            </div>
-        </header>
+        <h1 class="page-title">Inventario</h1>
 
         <main class="container main">
-            <div class="main__group">
+            <div class="lista__cabecera">
                 <div class="main__titulo">
                     <h3 class="container__heading">Elementos Clínicos</h3>
                     <button type="button" class="ayuda" id="como-funciona">
@@ -47,24 +38,24 @@
                         <span class="ayuda__texto">¿Cómo funciona?</span>
                     </button>
                 </div>
-                <div class="main__actions">
-                    <button type="button" id="escanear" class="main__action" aria-label="Escanear código de un elemento"><span>Escanear</span> <i class="ri-qr-scan-2-line"></i></button>
-                    <a href="agregar.html" class="main__action"><span>Crear Elemento</span> <i class="ri-add-line"></i></a>
+                <div class="lista__acciones">
+                    <button type="button" id="escanear" class="boton boton--secundario boton--pequeno" aria-label="Escanear código de un elemento"><i class="ri-qr-scan-2-line" aria-hidden="true"></i> Escanear</button>
+                    <a href="agregar.html" class="boton boton--primario boton--pequeno"><i class="ri-add-line" aria-hidden="true"></i> Crear elemento</a>
                 </div>
             </div>
 
             <div class="filtros">
                 <div class="filtros__group filtros__group--buscar">
-                    <label for="buscador" class="filtros__label">Buscar</label>
-                    <input type="search" id="buscador" class="filtros__input" placeholder="Nombre, ubicación, código, marca..." autocomplete="off">
+                    <label for="buscador" class="form__label">Buscar</label>
+                    <input type="search" id="buscador" class="form__input" placeholder="Nombre, ubicación, código, marca..." autocomplete="off">
                 </div>
                 <div class="filtros__group">
-                    <label for="filtro-categoria" class="filtros__label">Categoría</label>
-                    <select id="filtro-categoria" class="filtros__input"></select>
+                    <label for="filtro-categoria" class="form__label">Categoría</label>
+                    <select id="filtro-categoria" class="form__input form__input--select"></select>
                 </div>
                 <div class="filtros__group">
-                    <label for="orden" class="filtros__label">Ordenar por</label>
-                    <select id="orden" class="filtros__input">
+                    <label for="orden" class="form__label">Ordenar por</label>
+                    <select id="orden" class="form__input form__input--select">
                         <option value="nombre">Nombre (A-Z)</option>
                         <option value="stock">Stock (menor primero)</option>
                         <option value="caducidad">Caducidad (más próxima)</option>
@@ -76,24 +67,7 @@
                 </label>
             </div>
 
-            <div class="main__loading">
-                <div class="sk-chase">
-                    <div class="sk-chase-dot"></div>
-                    <div class="sk-chase-dot"></div>
-                    <div class="sk-chase-dot"></div>
-                    <div class="sk-chase-dot"></div>
-                    <div class="sk-chase-dot"></div>
-                    <div class="sk-chase-dot"></div>
-                </div>
-                <p class="loading__message">Obteniendo los registros...</p>
-            </div>
-            <div class="main__empty">
-                <img src="/assets/svg/empty-illustration.svg" alt="Not Found Records Illustration">
-                <p class="empty__message">No se encontraron registros para esta sección...</p>
-            </div>
-
-            <p class="inv-contador" id="contador"></p>
-            <div class="inv-lista" id="lista"></div>
+            <div id="lista"></div>
         </main>
     </div>
 
