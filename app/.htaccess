@@ -1,6 +1,33 @@
 DirectoryIndex api/index.php
 #Redirect 301 /index.html /api/index.php
 
+# --- Velocidad -------------------------------------------------------------
+# Comprimir tambien CSS, JS, SVG y el JSON de la API (IONOS solo comprime el HTML;
+# va en la lista porque esta directiva sustituye a la del servidor).
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json image/svg+xml
+</IfModule>
+
+# Sin ETag: al comprimir, Apache le añade "-gzip" y ya nunca responde 304 (ver
+# DeflateAlterETag en su documentacion). Se compara por Last-Modified.
+FileETag None
+
+# Cache de los archivos del panel. Sin esto el navegador inventa la caducidad con
+# la fecha del archivo (RFC 9111, 4.2.2), y como cada despliegue la renueva en
+# todos, despues de subir algo volvia a preguntar por ~35 archivos en cada pantalla.
+#   - 5 min sin preguntar.
+#   - Hasta 8 h: se usa el guardado al momento y se comprueba por detras. Tras un
+#     despliegue en horario de clinica, la primera vista puede salir con lo de antes.
+#   - Mas de 8 h (cada mañana): se pregunta antes de usarlo.
+# /uploads/ (archivos de pacientes) queda FUERA a proposito, y los .php ponen su
+# propio no-store. En localhost se pregunta siempre, para ver los cambios al recargar.
+<IfModule mod_headers.c>
+    <FilesMatch "\.(html|css|js|svg|png|jpg)$">
+        Header set Cache-Control "max-age=300, stale-while-revalidate=28800" "expr=%{REQUEST_URI} !~ m#^/uploads/#"
+        Header set Cache-Control "no-cache" "expr=%{REQUEST_URI} !~ m#^/uploads/# && %{HTTP_HOST} =~ m#^(localhost|127\.0\.0\.1)(:|$)#"
+    </FilesMatch>
+</IfModule>
+
 # --- PWA -------------------------------------------------------------------
 # Apache no conoce .webmanifest de serie: sin esto se sirve como
 # application/octet-stream y el navegador no ofrece instalar la app.
